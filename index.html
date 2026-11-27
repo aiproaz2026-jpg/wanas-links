@@ -57,7 +57,7 @@
     if(!d||!d.ok){ fail(d&&d.error==="not_public"?"المنشور ده مش متاح للمشاركة العامة.":"المنشور مش متاح."); return; }
     deep=d.deep||("wanas://post/"+d.id);
     sub.textContent="منشور على ونس";
-    var h='<div class="author">@'+esc(d.author||"wanas")+(d.name?' · '+esc(d.name):'')+'</div>';
+    var h='<div class="author"><span dir="ltr">@'+esc(d.author||"wanas")+'</span>'+(d.name?' · '+esc(d.name):'')+'</div>';
     var mt=(d.media_type||"").toLowerCase();
     if(d.media && mt==="video"){ h+='<video class="media" controls playsinline preload="metadata" '+(d.cover?'poster="'+esc(d.cover)+'"':'')+' src="'+esc(d.media)+'"></video>'; }
     else if(d.media && mt==="image"){ h+='<img class="media" src="'+esc(d.media)+'" alt=""/>'; }
