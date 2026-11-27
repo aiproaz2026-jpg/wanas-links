@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ونس</title>
+<meta name="description" content="رابط محتوى على ونس — بيفتح التطبيق لو متثبّت."/>
+<meta property="og:site_name" content="ونس"/>
+<meta property="og:title" content="منشور على ونس"/>
+<meta property="og:description" content="افتح الرابط في تطبيق ونس."/>
+<meta name="theme-color" content="#0B0B10"/>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0B0B10;color:#F5F1E8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+  .card{width:100%;max-width:460px;background:#15151C;border:1px solid #2A2A34;border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#F2C14E,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:17px}
+  .name{font-weight:800;color:#F2C14E;font-size:16px}
+  .sub{color:#9A9AA5;font-size:12px}
+  .author{font-weight:700;font-size:14px;margin:10px 0 4px}
+  .body{font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:#EDEAE3;margin:6px 0 12px}
+  .media{width:100%;border-radius:16px;background:#000;max-height:58vh;object-fit:cover;display:block;margin-bottom:10px}
+  .cta{display:block;width:100%;text-align:center;background:#F2C14E;color:#111;font-weight:800;border-radius:14px;padding:14px;text-decoration:none;margin-top:6px;font-size:15px}
+  .note{color:#8B8B95;font-size:11.5px;line-height:1.7;margin-top:12px;text-align:center}
+  .skel{height:14px;border-radius:7px;background:#22222B;margin:8px 0}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="logo">و</div>
+      <div><div class="name">ونس</div><div class="sub" id="sub">منشور على ونس</div></div>
+    </div>
+    <div id="content">
+      <div class="skel" style="width:40%"></div>
+      <div class="skel" style="width:90%"></div>
+      <div class="skel" style="width:70%"></div>
+    </div>
+    <a class="cta" id="open" href="wanas://" style="display:none">افتح في تطبيق ونس</a>
+    <div class="note" id="note">رابط حقيقي لمحتوى ونس — بيفتح التطبيق لو متثبّت على جهازك.<br/>التطبيق لسه مش على المتجر، اطلب رابط التحميل من صاحب المنشور.</div>
+  </div>
+<script>
+(function(){
+  var FN="https://jsahypfghttityckdkpu.supabase.co/functions/v1/share";
+  var p=new URLSearchParams(location.search).get("p")||location.hash.replace(/^#/,"")||"/";
+  var content=document.getElementById("content"), openBtn=document.getElementById("open"), sub=document.getElementById("sub");
+  var deep="wanas://";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+  function fail(msg){
+    content.innerHTML='<div class="body">'+esc(msg)+'</div>';
+    openBtn.href="wanas://"; openBtn.style.display="block";
+  }
+  var m=/^\/post\/([0-9a-fA-F-]{8,})/.exec(p);
+  if(!m){ fail("الرابط ده مش رابط منشور. افتح ونس وشوف المحتوى من التطبيق."); return; }
+  fetch(FN+"?json=1&p="+encodeURIComponent(p)).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok){ fail(d&&d.error==="not_public"?"المنشور ده مش متاح للمشاركة العامة.":"المنشور مش متاح."); return; }
+    deep=d.deep||("wanas://post/"+d.id);
+    sub.textContent="منشور على ونس";
+    var h='<div class="author">@'+esc(d.author||"wanas")+(d.name?' · '+esc(d.name):'')+'</div>';
+    var mt=(d.media_type||"").toLowerCase();
+    if(d.media && mt==="video"){ h+='<video class="media" controls playsinline preload="metadata" '+(d.cover?'poster="'+esc(d.cover)+'"':'')+' src="'+esc(d.media)+'"></video>'; }
+    else if(d.media && mt==="image"){ h+='<img class="media" src="'+esc(d.media)+'" alt=""/>'; }
+    else if(d.media && mt==="audio"){ h+='<audio style="width:100%" controls src="'+esc(d.media)+'"></audio>'; }
+    if(d.body){ h+='<div class="body">'+esc(d.body).slice(0,900)+'</div>'; }
+    content.innerHTML=h;
+    openBtn.href=deep; openBtn.style.display="block";
+    document.title=(d.body?d.body.slice(0,60):"منشور على ونس")+" — ونس";
+    if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+      setTimeout(function(){ try{ var f=document.createElement("iframe"); f.style.display="none"; f.src=deep; document.body.appendChild(f); setTimeout(function(){f.remove();},1200);}catch(e){} },600);
+    }
+  }).catch(function(){ fail("معرفناش نجيب المنشور. اتأكد من النت وجرّب تاني."); });
+  openBtn.addEventListener("click",function(){ openBtn.href=deep; });
+})();
+</script>
+</body>
+</html>
